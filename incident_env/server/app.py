@@ -16,7 +16,7 @@ import uuid
 from contextlib import asynccontextmanager
 from typing import Dict
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Query
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Query, Body
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -58,7 +58,9 @@ def create_app() -> FastAPI:
         return {"status": "ok", "environment": "incident_commander"}
 
     @app.post("/reset")
-    async def reset(req: ResetRequest):
+    async def reset(req: ResetRequest = Body(default=None)):
+        if req is None:
+            req = ResetRequest()
         session_id = req.session_id or str(uuid.uuid4())
         env = IncidentCommanderEnv(task_id=req.task_id)
         _sessions[session_id] = env
