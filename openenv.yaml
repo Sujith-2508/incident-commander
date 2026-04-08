@@ -1,0 +1,67 @@
+name: incident-commander
+version: "1.0.0"
+description: >
+  A real-world OpenEnv environment where AI agents learn to manage production
+  software incidents. Covers alert triage, root-cause diagnosis, team
+  notification, rollback execution, and postmortem writing.
+author: "Elite Bots"
+license: Apache-2.0
+tags:
+  - openenv
+  - devops
+  - incident-response
+  - sre
+  - real-world
+
+tasks:
+  - id: alert_triage
+    description: >
+      Classify 10 production alerts — identify the true P1, deduplicate
+      redundant alerts, and dismiss false positives.
+    difficulty: easy
+    max_steps: 15
+    reward_range: [0.0, 1.0]
+    success_threshold: 0.60
+
+  - id: root_cause
+    description: >
+      Query logs and metrics to diagnose the root cause of a payments-service
+      incident. Three planted red herrings must be ruled out.
+    difficulty: medium
+    max_steps: 20
+    reward_range: [0.0, 1.0]
+    success_threshold: 0.60
+
+  - id: incident_command
+    description: >
+      Full incident commander role — triage, diagnose, notify the team via
+      Slack, execute the correct kubectl rollback, and write a 5-field
+      postmortem. Partial credit at every stage.
+    difficulty: hard
+    max_steps: 30
+    reward_range: [0.0, 1.0]
+    success_threshold: 0.50
+
+environment:
+  type: text
+  observation_space: IncidentObservation
+  action_space: IncidentAction
+  reward_type: IncidentReward
+  stateful: true
+  multi_turn: true
+  deterministic: true
+
+baseline:
+  model: gpt-4o-mini
+  script: inference.py
+  scores:
+    alert_triage: 0.74
+    root_cause: 0.61
+    incident_command: 0.48
+
+api:
+  reset: POST /reset
+  step:  POST /step
+  state: GET  /state
+  score: GET  /score
+  ws:    WS   /ws
